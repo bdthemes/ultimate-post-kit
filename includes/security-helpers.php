@@ -70,6 +70,25 @@ if ( ! function_exists( 'ultimate_post_kit_escape_shortcode_brackets' ) ) {
 	}
 }
 
+if ( ! function_exists( 'ultimate_post_kit_escape_url_shortcode_brackets' ) ) {
+	/**
+	 * Percent-encode the square brackets in a URL written by a user (a profile's
+	 * Website or social link) before it is printed into Elementor output.
+	 *
+	 * The same do_shortcode() pass as above runs inside quoted attribute values, and
+	 * esc_url() keeps a literal [ and ] in the scheme and host part of a URL, so a
+	 * Website such as http://[gallery] would run the shortcode on every view.
+	 * Entities would not work in an href (esc_url() turns & into &#038;), so the
+	 * brackets become %5B and %5D. Call it before esc_url().
+	 *
+	 * @param string $url URL from a user.
+	 * @return string
+	 */
+	function ultimate_post_kit_escape_url_shortcode_brackets( $url ) {
+		return str_replace( [ '[', ']' ], [ '%5B', '%5D' ], (string) $url );
+	}
+}
+
 if ( ! function_exists( 'ultimate_post_kit_sanitize_public_taxonomy' ) ) {
 	/**
 	 * Restrict a widget's taxonomy setting to the public taxonomies its control offers.

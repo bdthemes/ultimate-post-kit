@@ -1573,7 +1573,8 @@ class Author extends Module_Base {
 
 											?>
 
-											<a href="<?php echo esc_url($final_url); ?>" title="<?php echo esc_attr($alt_title); ?>">
+											<?php // Users write these fields themselves; this output is part of the_content, where shortcodes run afterwards, also inside attributes. ?>
+											<a href="<?php echo esc_url(ultimate_post_kit_escape_url_shortcode_brackets($final_url)); ?>" title="<?php echo esc_attr($alt_title); ?>">
 												<?php if ($link == 'twitter') : ?>
 													<svg class="upk-icon-x" width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align: -0.125em;"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
 												<?php else : ?>
