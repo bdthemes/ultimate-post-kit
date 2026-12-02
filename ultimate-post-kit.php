@@ -101,6 +101,8 @@ if ( ! function_exists( '_is_upk_pro_version_sufficient' ) ) {
 // Helper function here
 require_once ( dirname( __FILE__ ) . '/includes/helper.php' );
 require_once ( dirname( __FILE__ ) . '/includes/security-helpers.php' );
+require_once ( dirname( __FILE__ ) . '/includes/class-shortcode-bracket-guard.php' );
+\UltimatePostKit\Includes\Shortcode_Bracket_Guard::init();
 
 if ( ! _is_upk_pro_activated() ) {
 	require_once BDTUPK_INC_PATH . 'class-pro-widget-map.php';
