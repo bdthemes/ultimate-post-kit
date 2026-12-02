@@ -1544,7 +1544,8 @@ class Author extends Module_Base {
 
 							<?php if ($settings['show_author_description'] and get_the_author_meta('description', $author->ID)) : ?>
 								<div class="upk-description">
-									<?php echo wp_kses_post(ultimate_post_kit_escape_shortcode_brackets(get_the_author_meta('description', $author->ID))); ?>
+									<?php // Escape after kses: wp_kses_post() decodes entities inside attribute values such as title="".
+									echo ultimate_post_kit_escape_shortcode_brackets(wp_kses_post(get_the_author_meta('description', $author->ID))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() output, brackets turned into entities. ?>
 								</div>
 							<?php endif; ?>
 
