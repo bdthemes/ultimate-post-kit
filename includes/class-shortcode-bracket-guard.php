@@ -143,11 +143,24 @@ if ( ! class_exists( __NAMESPACE__ . '\Shortcode_Bracket_Guard' ) ) {
 		 * @return mixed
 		 */
 		public static function escape( $text ) {
-			return is_string( $text ) ? str_replace( [ '[', ']' ], [ '&#x5B;', '&#x5D;' ], $text ) : $text;
+			return is_string( $text ) ? str_replace( [ '[', ']' ], [ '&#x5B;', '&#x5D;' ], self::escape_references( $text ) ) : $text;
 		}
 
 		/**
-		 * Neutralises [ and ] inside the attribute values of a guarded widget's markup.
+		 * Rewrites decimal references to [ and ] as hexadecimal ones, zero-padded or
+		 * without the semicolon (kses adds it). Literal brackets stay.
+		 *
+		 * @param string $text Text or markup.
+		 * @return string
+		 */
+		private static function escape_references( $text ) {
+			return (string) preg_replace( [ '/&#0*+91(?![0-9]);?/', '/&#0*+93(?![0-9]);?/' ], [ '&#x5B;', '&#x5D;' ], $text );
+		}
+
+		/**
+		 * Neutralises [ and ] inside the attribute values of a guarded widget's markup,
+		 * and decimal references to them anywhere in it: those display as brackets, but
+		 * do_shortcode() would turn them into real ones.
 		 *
 		 * Browsers decode the entities, so scripts reading the attributes (JSON settings
 		 * included) see the same values. URL attributes get %5B and %5D instead.
@@ -160,7 +173,13 @@ if ( ! class_exists( __NAMESPACE__ . '\Shortcode_Bracket_Guard' ) ) {
 		 * @return mixed
 		 */
 		public static function escape_attributes( $content, $widget = null ) {
-			if ( ! is_string( $content ) || false === strpbrk( $content, '[]' ) || ! class_exists( '\WP_HTML_Tag_Processor' ) || ! self::is_guarded( $widget ) ) {
+			if ( ! is_string( $content ) || ! self::is_guarded( $widget ) ) {
+				return $content;
+			}
+
+			$content = self::escape_references( $content );
+
+			if ( false === strpbrk( $content, '[]' ) || ! class_exists( '\WP_HTML_Tag_Processor' ) ) {
 				return $content;
 			}
 
@@ -198,9 +217,13 @@ if ( ! class_exists( __NAMESPACE__ . '\Shortcode_Bracket_Guard' ) ) {
 		 * @return mixed
 		 */
 		public static function escape_term( $term ) {
-			if ( $term instanceof \WP_Term && is_string( $term->name ) && false !== strpbrk( $term->name, '[]' ) ) {
-				$term       = clone $term;
-				$term->name = self::escape( $term->name );
+			if ( $term instanceof \WP_Term && is_string( $term->name ) ) {
+				$name = self::escape( $term->name );
+
+				if ( $name !== $term->name ) {
+					$term       = clone $term;
+					$term->name = $name;
+				}
 			}
 
 			return $term;
