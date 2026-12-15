@@ -136,13 +136,14 @@ if ( ! class_exists( __NAMESPACE__ . '\Shortcode_Bracket_Guard' ) ) {
 		}
 
 		/**
-		 * Turns [ and ] into entities.
+		 * Turns [ and ] into hexadecimal entities. do_shortcode() turns &#91; and
+		 * &#93; back into brackets, see ultimate_post_kit_escape_shortcode_brackets().
 		 *
 		 * @param mixed $text Title or name.
 		 * @return mixed
 		 */
 		public static function escape( $text ) {
-			return is_string( $text ) ? str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], $text ) : $text;
+			return is_string( $text ) ? str_replace( [ '[', ']' ], [ '&#x5B;', '&#x5D;' ], $text ) : $text;
 		}
 
 		/**
@@ -185,7 +186,7 @@ if ( ! class_exists( __NAMESPACE__ . '\Shortcode_Bracket_Guard' ) ) {
 				return $content;
 			}
 
-			return strtr( $tags->get_updated_html(), [ "\u{E000}" => '&#91;', "\u{E001}" => '&#93;' ] );
+			return strtr( $tags->get_updated_html(), [ "\u{E000}" => '&#x5B;', "\u{E001}" => '&#x5D;' ] );
 		}
 
 		/**

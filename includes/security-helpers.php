@@ -62,11 +62,15 @@ if ( ! function_exists( 'ultimate_post_kit_escape_shortcode_brackets' ) ) {
 	 * the same characters, and esc_attr()/esc_html()/wp_kses_post() leave them as
 	 * they are.
 	 *
+	 * The references are hexadecimal on purpose. Every do_shortcode() pass ends by
+	 * turning &#91; and &#93; back into brackets, and Elementor's element cache
+	 * renders widgets inside such a pass, so decimal ones would run in the next.
+	 *
 	 * @param string $text Text from a visitor or user.
 	 * @return string
 	 */
 	function ultimate_post_kit_escape_shortcode_brackets( $text ) {
-		return str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], (string) $text );
+		return str_replace( [ '[', ']' ], [ '&#x5B;', '&#x5D;' ], (string) $text );
 	}
 }
 
