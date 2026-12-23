@@ -147,14 +147,15 @@ if ( ! class_exists( __NAMESPACE__ . '\Shortcode_Bracket_Guard' ) ) {
 		}
 
 		/**
-		 * Rewrites decimal references to [ and ] as hexadecimal ones, zero-padded or
-		 * without the semicolon (kses adds it). Literal brackets stay.
+		 * Rewrites references to [ and ], decimal or hexadecimal, zero-padded, in either
+		 * case or without the semicolon (kses adds it), as the hexadecimal ones used
+		 * here. Literal brackets stay.
 		 *
 		 * @param string $text Text or markup.
 		 * @return string
 		 */
 		private static function escape_references( $text ) {
-			return (string) preg_replace( [ '/&#0*+91(?![0-9]);?/', '/&#0*+93(?![0-9]);?/' ], [ '&#x5B;', '&#x5D;' ], $text );
+			return (string) preg_replace( [ '/&#(?:0*+91(?![0-9])|[xX]0*+5[bB](?![0-9a-fA-F]));?/', '/&#(?:0*+93(?![0-9])|[xX]0*+5[dD](?![0-9a-fA-F]));?/' ], [ '&#x5B;', '&#x5D;' ], $text );
 		}
 
 		/**
